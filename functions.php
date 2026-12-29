@@ -1,6 +1,6 @@
 <?php
-// koneksi ke database
-$koneksi = mysqli_connect("localhost", "root", "", "pw2024_tubes_233040116");
+// koneksi ke database (MR-02 Adaptive: eksternalisasi konfigurasi)
+require_once __DIR__ . '/config/database.php';
 
 // halaman admin
 function query($query) {
@@ -98,8 +98,8 @@ function insert($data) {
         return false;
     }
 
-    $query = "INSERT INTO musik_news VALUES
-    (null, '$judul_news', '$jurnalis', '$hari_tanggal', '$konten_news', '$gambar', '$id_penyanyi')";
+    $query = "INSERT INTO musik_news (judul_news, jurnalis, hari_tanggal, konten_news, gambar, id_penyanyi) VALUES
+    ('$judul_news', '$jurnalis', '$hari_tanggal', '$konten_news', '$gambar', '$id_penyanyi')";
 
     mysqli_query($koneksi, $query);
 
@@ -175,7 +175,7 @@ function register($data) {
     $password = password_hash($password, PASSWORD_DEFAULT);
 
     // tambahkan userbaru ke database
-    mysqli_query($koneksi, "INSERT INTO user VALUES(null, '$username', '$email', '$password', 'user')");
+    mysqli_query($koneksi, "INSERT INTO user (username, email, password, role) VALUES ('$username', '$email', '$password', 'user')");
 
     return mysqli_affected_rows($koneksi);
 }

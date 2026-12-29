@@ -94,7 +94,7 @@ if(isset($_POST['login'])) {
                 <button class="submit-btn" id="submit" name="login">Login</button>
             </div>
             <div class="regist">
-                <p>Don't have account? <a href="Register.php">Register</a></p>
+                <p>Don't have account? <a href="register.php">Register</a></p>
             </div>
         </form>
     </div>

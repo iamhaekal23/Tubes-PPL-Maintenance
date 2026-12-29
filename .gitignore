@@ -1,0 +1,9 @@
+# Dependensi Composer (install ulang via `composer install`)
+/vendor/
+
+# Konfigurasi database lokal per anggota (opsional)
+/config/database.local.php
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
