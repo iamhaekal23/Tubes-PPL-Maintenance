@@ -12,13 +12,13 @@ if( !isset($_SESSION['username']) || $_SESSION['role'] !='admin' ) {
 }
 
 require 'functions.php';
-if(!isset($_GET['id_musik'])) {
-    header("Location: index.php");
+
+// validasi id dari url agar berupa bilangan bulat positif
+$id_musik = filter_input(INPUT_GET, 'id_musik', FILTER_VALIDATE_INT);
+if (!$id_musik || $id_musik <= 0) {
+    header("Location: admin.php");
     exit;
 }
-
-// mengambil id dari url
-$id_musik = $_GET['id_musik'];
 
 if(delete($id_musik) > 0) {
     echo "<script>

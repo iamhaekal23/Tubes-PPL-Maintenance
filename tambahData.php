@@ -63,9 +63,9 @@ if(isset($_POST['submit'])) {
                     <select name="id_penyanyi">
                         <option>---</option>
                         <?php
-                        $query = mysqli_query($koneksi, "SELECT * FROM penyanyi") or die (mysqli_error($koneksi)); 
-                        while($data = mysqli_fetch_array($query)) {
-                            echo "<option value=$data[id_penyanyi]>$data[genre]</option>";
+                        $daftarGenre = query("SELECT id_penyanyi, genre FROM penyanyi");
+                        foreach ($daftarGenre as $data) {
+                            echo "<option value=\"" . (int)$data['id_penyanyi'] . "\">" . $data['genre'] . "</option>";
                         }
                         ?>
                     </select>

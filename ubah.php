@@ -12,17 +12,21 @@ if( !isset($_SESSION['username']) || $_SESSION['role'] !='admin' ) {
 }
 
 require 'functions.php';
-// jika tidak ada id
-if(!isset($_GET['id_musik'])) {
-    header("Location: index.php");
+
+// validasi id dari url agar berupa bilangan bulat positif
+$id_musik = filter_input(INPUT_GET, 'id_musik', FILTER_VALIDATE_INT);
+if (!$id_musik || $id_musik <= 0) {
+    header("Location: admin.php");
     exit;
 }
 
-// ambil id dari url
-$id_musik = $_GET['id_musik'];
-
-// query musik_news berdasarkan id
-$musik = query("SELECT * FROM musik_news WHERE id_musik = $id_musik")[0];
+// query musik_news berdasarkan id (Prepared Statement)
+$rows = queryPrepared("SELECT * FROM musik_news WHERE id_musik = ?", 'i', [$id_musik]);
+if (empty($rows)) {
+    header("Location: admin.php");
+    exit;
+}
+$musik = $rows[0];
 
 //cek apakah tombol Upload sudah di tekan
 if(isset($_POST['ubah'])) {

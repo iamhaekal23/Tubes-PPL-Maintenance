@@ -3,17 +3,17 @@ session_start();
 require 'functions.php';
 
 // cek apakah pengguna sudah login
-if(!isset($_SESSION['login'])) {
+if (!isset($_SESSION['login'])) {
     header('Location: login.php');
     exit;
 }
 
 // ambil username dari sesi
-$username = $_SESSION['username'];
+$username = $_SESSION['username'] ?? '';
 
-//pengguna dari database
-$result = mysqli_query($koneksi, "SELECT * FROM user WHERE username = '$username'");
-$user = mysqli_fetch_assoc($result);
+// pengguna dari database (Prepared Statement)
+$rows = queryPrepared("SELECT * FROM user WHERE username = ?", 's', [$username]);
+$user = $rows[0] ?? ['email' => ''];
 
 ?>
 

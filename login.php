@@ -2,18 +2,21 @@
 session_start();
 require 'functions.php';
 
-// cek cookie
-if(isset($_COOKIE['id']) && isset($_COOKIE['key'])) {
-    $id = $_COOKIE['id'];
+// cek cookie (Prepared Statement + fix kolom id_user & kelengkapan sesi)
+if (isset($_COOKIE['id']) && isset($_COOKIE['key'])) {
+    $id = filter_var($_COOKIE['id'], FILTER_VALIDATE_INT);
     $key = $_COOKIE['key'];
 
-    // ambil username berdasarkan id
-    $result = mysqli_query($koneksi, "SELECT username FROM user WHERE id = $id");
-    $row = mysqli_fetch_assoc($result);
+    if ($id && $id > 0) {
+        $rows = queryPrepared("SELECT id_user, username, role FROM user WHERE id_user = ?", 'i', [$id]);
+        $row = $rows[0] ?? null;
 
-    // cek cookie dan username
-    if ($key === hash('sha224', $row['username'])) {
-        $_SESSION['login'] = true;
+        // cek cookie dan username
+        if ($row && hash_equals(hash('sha224', $row['username']), $key)) {
+            $_SESSION['login'] = true;
+            $_SESSION['username'] = $row['username'];
+            $_SESSION['role'] = $row['role'];
+        }
     }
 }
 
@@ -23,34 +26,34 @@ if (isset($_SESSION['login'])) {
 }
 
 
-if(isset($_POST['login'])) {
-    $username = $_POST ['username'];
-    $password = $_POST ['password'];
+if (isset($_POST['login'])) {
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
 
-    $result = mysqli_query($koneksi, "SELECT * FROM user WHERE username = '$username'");
+    $rows = queryPrepared("SELECT * FROM user WHERE username = ?", 's', [$username]);
 
     // cek username
-    if(mysqli_num_rows($result) === 1) {
+    if (count($rows) === 1) {
         // cek password
-        $row = mysqli_fetch_assoc($result);
-        if(password_verify($password, $row['password'])) {
+        $row = $rows[0];
+        if (password_verify($password, $row['password'])) {
             // set session
             $_SESSION['login'] = true;
             $_SESSION['username'] = $row['username'];
             $_SESSION['role'] = $row['role'];
 
             // cek remember me
-            if(isset($_POST['remember'])) {
-                // buat cookie
-                setcookie('id', $row['id'], time()+60);
-                setcookie('key', hash('sha224', $row['username']), time()+60);
+            if (isset($_POST['remember'])) {
+                // buat cookie (fix kolom id_user)
+                setcookie('id', (string)$row['id_user'], time() + 60);
+                setcookie('key', hash('sha224', $row['username']), time() + 60);
             }
-            if($row['role'] == 'admin') {
+            if ($row['role'] == 'admin') {
                 header('Location: admin.php');
             } else {
                 header('Location: index.php');
             }
-        exit();
+            exit();
         }
     }
     $error = true;

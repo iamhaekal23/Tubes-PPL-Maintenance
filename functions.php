@@ -2,10 +2,14 @@
 // koneksi ke database (MR-02 Adaptive: eksternalisasi konfigurasi)
 require_once __DIR__ . '/config/database.php';
 
-// halaman admin
+// query umum (tanpa input user)
 function query($query) {
     global $koneksi;
     $result = mysqli_query($koneksi, $query);
+    if (!$result) {
+        error_log('Query failed: ' . mysqli_error($koneksi));
+        return [];
+    }
     $rows = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $rows[] = $row;
@@ -13,18 +17,40 @@ function query($query) {
     return $rows;
 }
 
-// cari
-function cari($keyword) {
+// helper query aman dengan Prepared Statements (MR-01A Corrective)
+function queryPrepared($sql, $types = '', $params = []) {
     global $koneksi;
-
-    $query = "SELECT * FROM musik_news WHERE judul_news LIKE '%$keyword%'";
-
-    $result = mysqli_query($koneksi, $query);
-    $rows = [];
-    while ($row = mysqli_fetch_assoc($result)) {
-        $rows[] = $row;
+    $stmt = mysqli_prepare($koneksi, $sql);
+    if (!$stmt) {
+        error_log('Prepare failed: ' . mysqli_error($koneksi));
+        return [];
     }
+
+    if ($types !== '' && !empty($params)) {
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+    }
+
+    if (!mysqli_stmt_execute($stmt)) {
+        error_log('Execute failed: ' . mysqli_stmt_error($stmt));
+        mysqli_stmt_close($stmt);
+        return [];
+    }
+
+    $result = mysqli_stmt_get_result($stmt);
+    $rows = $result ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmt);
+
     return $rows;
+}
+
+// cari (Prepared Statement + JOIN penyanyi untuk kolom genre)
+function cari($keyword) {
+    $like = '%' . $keyword . '%';
+    $sql = "SELECT musik_news.*, penyanyi.genre
+            FROM musik_news
+            INNER JOIN penyanyi ON musik_news.id_penyanyi = penyanyi.id_penyanyi
+            WHERE musik_news.judul_news LIKE ?";
+    return queryPrepared($sql, 's', [$like]);
 }
 
 // upload
@@ -82,7 +108,7 @@ function upload() {
     return $nama_file_baru;
 }
 
-// Insert
+// Insert (Prepared Statement)
 function insert($data) {
     global $koneksi;
 
@@ -90,7 +116,7 @@ function insert($data) {
     $jurnalis = $data['jurnalis'];
     $hari_tanggal = $data['hari_tanggal'];
     $konten_news = $data['konten_news'];
-    $id_penyanyi = $data['id_penyanyi'];
+    $id_penyanyi = (int)$data['id_penyanyi'];
 
     // upload gambar
     $gambar = upload();
@@ -98,19 +124,27 @@ function insert($data) {
         return false;
     }
 
-    $query = "INSERT INTO musik_news (judul_news, jurnalis, hari_tanggal, konten_news, gambar, id_penyanyi) VALUES
-    ('$judul_news', '$jurnalis', '$hari_tanggal', '$konten_news', '$gambar', '$id_penyanyi')";
+    $sql = "INSERT INTO musik_news (judul_news, jurnalis, hari_tanggal, konten_news, gambar, id_penyanyi)
+            VALUES (?, ?, ?, ?, ?, ?)";
+    $stmt = mysqli_prepare($koneksi, $sql);
+    if (!$stmt) {
+        error_log('Prepare failed (insert): ' . mysqli_error($koneksi));
+        return 0;
+    }
 
-    mysqli_query($koneksi, $query);
+    mysqli_stmt_bind_param($stmt, 'sssssi', $judul_news, $jurnalis, $hari_tanggal, $konten_news, $gambar, $id_penyanyi);
+    mysqli_stmt_execute($stmt);
+    $affected = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
 
-    return mysqli_affected_rows($koneksi);
+    return $affected;
 }
 
-// update
+// update (Prepared Statement)
 function ubah($data) {
     global $koneksi;
 
-    $id_musik = $data['id_musik'];
+    $id_musik = (int)$data['id_musik'];
     $judul_news = $data['judul_news'];
     $jurnalis = $data['jurnalis'];
     $hari_tanggal = $data['hari_tanggal'];
@@ -124,46 +158,70 @@ function ubah($data) {
         $gambar = upload();
     }
 
-    $query = "UPDATE musik_news SET
-                judul_news = '$judul_news',
-                jurnalis = '$jurnalis',
-                hari_tanggal = '$hari_tanggal',
-                konten_news = '$konten_news',
-                gambar = '$gambar'
-                WHERE id_musik = $id_musik";
+    $sql = "UPDATE musik_news SET
+                judul_news = ?,
+                jurnalis = ?,
+                hari_tanggal = ?,
+                konten_news = ?,
+                gambar = ?
+            WHERE id_musik = ?";
+    $stmt = mysqli_prepare($koneksi, $sql);
+    if (!$stmt) {
+        error_log('Prepare failed (ubah): ' . mysqli_error($koneksi));
+        return 0;
+    }
 
-    mysqli_query($koneksi, $query);
+    mysqli_stmt_bind_param($stmt, 'sssssi', $judul_news, $jurnalis, $hari_tanggal, $konten_news, $gambar, $id_musik);
+    mysqli_stmt_execute($stmt);
+    $affected = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
 
-    return mysqli_affected_rows($koneksi);
+    return $affected;
 }
 
-// delete
+// delete (Prepared Statement tanpa or die)
 function delete($id_musik) {
     global $koneksi;
-    mysqli_query($koneksi, "DELETE FROM musik_news WHERE id_musik = $id_musik") or die(mysqli_error($koneksi));
-    return mysqli_affected_rows($koneksi);
+
+    $id_musik = (int)$id_musik;
+    if ($id_musik <= 0) {
+        return 0;
+    }
+
+    $stmt = mysqli_prepare($koneksi, "DELETE FROM musik_news WHERE id_musik = ?");
+    if (!$stmt) {
+        error_log('Prepare failed (delete): ' . mysqli_error($koneksi));
+        return 0;
+    }
+
+    mysqli_stmt_bind_param($stmt, 'i', $id_musik);
+    mysqli_stmt_execute($stmt);
+    $affected = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
+
+    return $affected;
 }
 
-// registrasi
+// registrasi (Prepared Statement + tanpa mysqli_real_escape_string pada password)
 function register($data) {
     global $koneksi;
 
     $username = strtolower(stripslashes($data['username']));
-    $email = ($data['email']);
-    $password = mysqli_real_escape_string($koneksi, $data['password']);
-    $password2 = mysqli_real_escape_string($koneksi, $data['password2']);
+    $email = $data['email'];
+    $password = $data['password'];
+    $password2 = $data['password2'];
 
-    //cek username sudah ada atau belum
-    $result = mysqli_query($koneksi, "SELECT username FROM user WHERE username = '$username'");
+    // cek username sudah ada atau belum
+    $existing = queryPrepared("SELECT username FROM user WHERE username = ?", 's', [$username]);
 
-    if (mysqli_fetch_assoc($result)) {
+    if (!empty($existing)) {
         echo "<script>
                 alert('username sudah terdaftar');
             </script>";
         return false;
     }
 
-    //cek konfirmasi password
+    // cek konfirmasi password
     if($password !== $password2) {
         echo "<scirpt>
                 alert('konfirmasi password tidak sesuai!');
@@ -171,12 +229,21 @@ function register($data) {
         return false;
     }
 
-    //enskripsi password
-    $password = password_hash($password, PASSWORD_DEFAULT);
+    // enkripsi password
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
-    // tambahkan userbaru ke database
-    mysqli_query($koneksi, "INSERT INTO user (username, email, password, role) VALUES ('$username', '$email', '$password', 'user')");
+    // tambahkan user baru ke database
+    $stmt = mysqli_prepare($koneksi, "INSERT INTO user (username, email, password, role) VALUES (?, ?, ?, 'user')");
+    if (!$stmt) {
+        error_log('Prepare failed (register): ' . mysqli_error($koneksi));
+        return 0;
+    }
 
-    return mysqli_affected_rows($koneksi);
+    mysqli_stmt_bind_param($stmt, 'sss', $username, $email, $passwordHash);
+    mysqli_stmt_execute($stmt);
+    $affected = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
+
+    return $affected;
 }
 ?>
