@@ -13,19 +13,31 @@ if( !isset($_SESSION['username']) || $_SESSION['role'] !='admin' ) {
 
 require 'functions.php';
 
-// paggination/sorting
-// konfigurasi
+// pagination/sorting (validasi integer + Prepared Statement)
 $jumlahDataPerHalaman = 2;
-$jumlahdata = count(query("SELECT * FROM musik_news"));
-$jumlahHalaman = ceil($jumlahdata / $jumlahDataPerHalaman);
-$halamanAktif = (isset($_GET['halaman'])) ? $_GET['halaman'] : 1;
+$totalRows = query("SELECT COUNT(*) AS total FROM musik_news");
+$jumlahdata = isset($totalRows[0]['total']) ? (int)$totalRows[0]['total'] : 0;
+$jumlahHalaman = max(1, (int)ceil($jumlahdata / $jumlahDataPerHalaman));
+$halamanAktif = filter_input(INPUT_GET, 'halaman', FILTER_VALIDATE_INT);
+if (!$halamanAktif || $halamanAktif < 1) {
+    $halamanAktif = 1;
+} elseif ($halamanAktif > $jumlahHalaman) {
+    $halamanAktif = $jumlahHalaman;
+}
 $awalData = ($jumlahDataPerHalaman * $halamanAktif) - $jumlahDataPerHalaman;
 
-$musik = query("SELECT * FROM musik_news, penyanyi WHERE musik_news.id_penyanyi = penyanyi.id_penyanyi  LIMIT $awalData, $jumlahDataPerHalaman");
+$musik = queryPrepared(
+    "SELECT musik_news.*, penyanyi.genre
+     FROM musik_news
+     INNER JOIN penyanyi ON musik_news.id_penyanyi = penyanyi.id_penyanyi
+     LIMIT ?, ?",
+    'ii',
+    [$awalData, $jumlahDataPerHalaman]
+);
 
 // ketika tombol cari di klik
 if(isset($_POST['cari'])) {
-    $musik = cari($_POST['keyword']);
+    $musik = cari($_POST['keyword'] ?? '');
 }
 ?>
 

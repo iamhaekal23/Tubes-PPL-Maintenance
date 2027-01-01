@@ -1,6 +1,7 @@
 <?php
 require '../functions.php';
-$musik = cari($_GET['formControl']);
+$keyword = $_GET['formControl'] ?? '';
+$musik = cari($keyword);
 ?>
 
 <table class="table table-bordered">
