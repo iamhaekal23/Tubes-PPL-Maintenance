@@ -1,28 +1,26 @@
-const tombolCari = document.querySelector('.btn btn-primary');
-const formControl = document.querySelector ('.form-control');
-const tabel = document.querySelector ('.tabel');
+const tombolCari = document.querySelector('#search button[name="cari"]');
+const formControl = document.querySelector('#search input[name="keyword"]');
+const tabelContainer = document.querySelector('#tabel-container');
 
-// hilangkan tombol cari
-tombolCari.style.display = 'none';
+if (tombolCari) {
+    tombolCari.style.display = 'none';
+}
 
-// event ketika kita menuliskan keyword
-formControl.addEventListener('keyup', function() {
-    // ajax
-
-    // xmlhttprequest
-    // const xhr = new XMLHttpRequest();
-
-    // xhr.onreadystatechange = function() {
-    //     if (xhr.readyState == 4 && xhr.status == 200) {
-    //         tabel.innerHTML = xhr.responseText;
-    //     }
-    // };
-
-    // xhr.open('get', 'ajax/ajax_cari.php?formControl=' + formControl.value);
-    // xhr.send();
-
-    // fetch()
-    fetch('ajax/ajax_cari.php?keyword=' + keyword.value)
-        .then((response) => response.text())
-        .then((response) => (tabel.innerHTML = response));
-});
+if (formControl && tabelContainer) {
+    formControl.addEventListener('keyup', function () {
+        const keyword = encodeURIComponent(formControl.value);
+        fetch('ajax/ajax_cari.php?keyword=' + keyword)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('Gagal memuat hasil pencarian');
+                }
+                return response.text();
+            })
+            .then((html) => {
+                tabelContainer.innerHTML = html;
+            })
+            .catch((err) => {
+                console.error(err);
+            });
+    });
+}

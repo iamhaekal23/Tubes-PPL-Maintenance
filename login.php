@@ -13,6 +13,7 @@ if (isset($_COOKIE['id']) && isset($_COOKIE['key'])) {
 
         // cek cookie dan username
         if ($row && hash_equals(hash('sha224', $row['username']), $key)) {
+            session_regenerate_id(true);
             $_SESSION['login'] = true;
             $_SESSION['username'] = $row['username'];
             $_SESSION['role'] = $row['role'];
@@ -21,13 +22,16 @@ if (isset($_COOKIE['id']) && isset($_COOKIE['key'])) {
 }
 
 if (isset($_SESSION['login'])) {
-    header("Location: index.php");
+    if (($_SESSION['role'] ?? '') === 'admin') {
+        header("Location: admin.php");
+    } else {
+        header("Location: index.php");
+    }
     exit;
 }
 
-
 if (isset($_POST['login'])) {
-    $username = $_POST['username'] ?? '';
+    $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     $rows = queryPrepared("SELECT * FROM user WHERE username = ?", 's', [$username]);
@@ -37,6 +41,9 @@ if (isset($_POST['login'])) {
         // cek password
         $row = $rows[0];
         if (password_verify($password, $row['password'])) {
+            // regenerasi session ID untuk mencegah session fixation
+            session_regenerate_id(true);
+
             // set session
             $_SESSION['login'] = true;
             $_SESSION['username'] = $row['username'];
@@ -44,11 +51,17 @@ if (isset($_POST['login'])) {
 
             // cek remember me
             if (isset($_POST['remember'])) {
-                // buat cookie (fix kolom id_user)
-                setcookie('id', (string)$row['id_user'], time() + 60);
-                setcookie('key', hash('sha224', $row['username']), time() + 60);
+                $cookieOpts = [
+                    'expires' => time() + 3600,
+                    'path' => '/',
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ];
+                setcookie('id', (string)$row['id_user'], $cookieOpts);
+                setcookie('key', hash('sha224', $row['username']), $cookieOpts);
             }
-            if ($row['role'] == 'admin') {
+
+            if ($row['role'] === 'admin') {
                 header('Location: admin.php');
             } else {
                 header('Location: index.php');
@@ -86,8 +99,8 @@ if (isset($_POST['login'])) {
             </div>
             <div class="cookie">
                 <section>
-                    <input type="checkbox" id="check">
-                    <label for="check" name="remember">Remember me</label>
+                    <input type="checkbox" id="check" name="remember">
+                    <label for="check">Remember me</label>
                 </section>
                 <section>
                     <a href="#">Forgot password</a>
