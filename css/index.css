@@ -1,7 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap');
-*{
+
+* {
     box-sizing: border-box;
-    font-family: 'Poppins',sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 body {
@@ -17,7 +18,7 @@ nav {
     align-items: center;
     padding: 5px 10px;
     justify-content: space-around;
-    box-shadow: 0px 3px 10px rgba(80,119,242,0.3);
+    box-shadow: 0px 3px 10px rgba(80, 119, 242, 0.3);
 }
 
 .logo {
@@ -56,21 +57,8 @@ nav {
     border: none;
 }
 
-.login a i {
-    font-size: 30px;
-    color: black;
-}
 /* blog */
-.blog1 {
-    padding: 30px;
-    margin: auto;
-}
-
-.blog2 {
-    display: flex;
-    justify-content: space-between;
-}
-
+.blog1,
 .blog3 {
     padding: 30px;
     margin: auto;

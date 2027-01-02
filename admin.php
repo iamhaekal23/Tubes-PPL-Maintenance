@@ -1,17 +1,6 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['login'])) {
-    header("Location: login.php");
-    exit();
-}
-
-if (!isset($_SESSION['username']) || ($_SESSION['role'] ?? '') !== 'admin') {
-    header("Location: login.php");
-    exit();
-}
-
 require 'functions.php';
+requireAdmin();
 
 // pagination/sorting (validasi integer + Prepared Statement)
 $jumlahDataPerHalaman = 2;

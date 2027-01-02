@@ -19,11 +19,11 @@ if (isset($_POST['register'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
     <!-- css -->
-    <link rel="stylesheet" href="css/registerr.css">
+    <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
-    <div class="register-box">
-        <div class="register-header">
+    <div class="auth-box">
+        <div class="auth-header">
             <header>Register</header>
         </div>
         <form action="" method="POST">
@@ -42,7 +42,7 @@ if (isset($_POST['register'])) {
             <div class="input-submit">
                 <button class="submit-btn" id="submit" name="register">Register</button>
             </div>
-            <div class="login">
+            <div class="auth-switch">
                 <p>You have account? <a href="login.php">Login</a></p>
             </div>
         </form>

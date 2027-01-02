@@ -1,6 +1,6 @@
 <?php
-session_start();
 require 'functions.php';
+ensureSessionStarted();
 
 // cek cookie (Prepared Statement + fix kolom id_user & kelengkapan sesi)
 if (isset($_COOKIE['id']) && isset($_COOKIE['key'])) {
@@ -11,7 +11,6 @@ if (isset($_COOKIE['id']) && isset($_COOKIE['key'])) {
         $rows = queryPrepared("SELECT id_user, username, role FROM user WHERE id_user = ?", 'i', [$id]);
         $row = $rows[0] ?? null;
 
-        // cek cookie dan username
         if ($row && hash_equals(hash('sha224', $row['username']), $key)) {
             session_regenerate_id(true);
             $_SESSION['login'] = true;
@@ -36,20 +35,15 @@ if (isset($_POST['login'])) {
 
     $rows = queryPrepared("SELECT * FROM user WHERE username = ?", 's', [$username]);
 
-    // cek username
     if (count($rows) === 1) {
-        // cek password
         $row = $rows[0];
         if (password_verify($password, $row['password'])) {
-            // regenerasi session ID untuk mencegah session fixation
             session_regenerate_id(true);
 
-            // set session
             $_SESSION['login'] = true;
             $_SESSION['username'] = $row['username'];
             $_SESSION['role'] = $row['role'];
 
-            // cek remember me
             if (isset($_POST['remember'])) {
                 $cookieOpts = [
                     'expires' => time() + 3600,
@@ -80,14 +74,14 @@ if (isset($_POST['login'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <!-- css -->
-    <link rel="stylesheet" href="css/loginn.css">
+    <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
-    <div class="login-box">
-        <div class="login-header">
+    <div class="auth-box">
+        <div class="auth-header">
             <header>Login</header>
         </div>
-        <?php if(isset($error)) : ?>
+        <?php if (isset($error)) : ?>
             <p style="color: red;">Username/Password salah!</p>
         <?php endif; ?>
         <form action="" method="POST">
@@ -109,7 +103,7 @@ if (isset($_POST['login'])) {
             <div class="input-submit">
                 <button class="submit-btn" id="submit" name="login">Login</button>
             </div>
-            <div class="regist">
+            <div class="auth-switch">
                 <p>Don't have account? <a href="register.php">Register</a></p>
             </div>
         </form>

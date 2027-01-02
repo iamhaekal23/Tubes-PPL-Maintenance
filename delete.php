@@ -1,17 +1,6 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['login'])) {
-    header("Location: login.php");
-    exit();
-}
-
-if (!isset($_SESSION['username']) || ($_SESSION['role'] ?? '') !== 'admin') {
-    header("Location: login.php");
-    exit();
-}
-
 require 'functions.php';
+requireAdmin();
 
 // validasi id dari url agar berupa bilangan bulat positif
 $id_musik = filter_input(INPUT_GET, 'id_musik', FILTER_VALIDATE_INT);
