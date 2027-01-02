@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-if( !isset($_SESSION['login']) ) {
+if (!isset($_SESSION['login'])) {
     header("Location: login.php");
     exit();
 }
@@ -9,9 +9,9 @@ if( !isset($_SESSION['login']) ) {
 require 'functions.php';
 $musik = query("SELECT * FROM musik_news");
 
-// ketika tompol cari di klik
-if(isset($_POST['cari'])){
-    $musik = cari($_POST['keyword']);
+// ketika tombol cari diklik
+if (isset($_POST['cari'])) {
+    $musik = cari($_POST['keyword'] ?? '');
 }
 ?>
 
@@ -23,7 +23,7 @@ if(isset($_POST['cari'])){
     <title>News</title>
     <!-- css -->
     <link rel="stylesheet" href="css/indexx.css">
-    <!-- bootstrap -->    
+    <!-- bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -40,7 +40,9 @@ if(isset($_POST['cari'])){
                 <img src="assets/img/login.png" alt="mdo" width="32" height="32" class="rounded-circle">
             </a>
             <ul class="dropdown-menu text-small">
-                <li><a class="dropdown-item" href="admin.php">Halaman Admin</a></li>
+                <?php if (($_SESSION['role'] ?? '') === 'admin') : ?>
+                    <li><a class="dropdown-item" href="admin.php">Halaman Admin</a></li>
+                <?php endif; ?>
                 <li><a class="dropdown-item" href="profile.php">Profile</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="logout.php">Logout</a></li>
@@ -128,16 +130,20 @@ if(isset($_POST['cari'])){
     <!-- card -->
     <div class="blog3">
         <div class="content">
-            <?php foreach($musik as $msk):?>
-            <div class="card" style="width: 18rem; max-height: 500px;">
-                <img src="img/<?= $msk ['gambar']; ?>" class="card-img-top" alt="..." width="100%" height="200px">
-                <div class="card-body">
-                    <h5 class="card-title"><?= $msk ['judul_news']; ?></h5>
-                    <p class="card-text"><?= $msk ['konten_news']; ?></p>
-                    <a href="#" class="btn btn-primary">Baca Selengkapnya</a>
+            <?php if (empty($musik)) : ?>
+                <p class="text-center w-100">Data berita tidak ditemukan.</p>
+            <?php else : ?>
+                <?php foreach ($musik as $msk) : ?>
+                <div class="card" style="width: 18rem; max-height: 500px;">
+                    <img src="img/<?= e($msk['gambar']); ?>" class="card-img-top" alt="<?= e($msk['judul_news']); ?>" width="100%" height="200px">
+                    <div class="card-body">
+                        <h5 class="card-title"><?= e($msk['judul_news']); ?></h5>
+                        <p class="card-text"><?= e($msk['konten_news']); ?></p>
+                        <a href="#" class="btn btn-primary">Baca Selengkapnya</a>
+                    </div>
                 </div>
-            </div>
-            <?php endforeach;?>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </div>
     <!-- footer -->

@@ -1,13 +1,13 @@
 <?php
 require 'functions.php';
 
-if ( isset($_POST['register']) ) {
-    if( register($_POST) > 0) {
+if (isset($_POST['register'])) {
+    if (register($_POST) > 0) {
         echo "<script>
-                alert('user berhasil ditambahkan!');
+                alert('User berhasil ditambahkan! Silakan login.');
+                document.location.href = 'login.php';
             </script>";
-    } else {
-        echo mysqli_error($koneksi);
+        exit;
     }
 }
 ?>
@@ -34,10 +34,10 @@ if ( isset($_POST['register']) ) {
                 <input name="email" type="email" class="input-field" placeholder="Email" required>
             </div>
             <div class="input-box">
-                <input name="password" type="password" class="input-field" placeholder="Password" required>
+                <input name="password" type="password" class="input-field" placeholder="Password (min. 6 karakter)" minlength="6" required>
             </div>
             <div class="input-box">
-                <input name="password2" type="password" class="input-field" placeholder="Konfirmasi Password" required>
+                <input name="password2" type="password" class="input-field" placeholder="Konfirmasi Password" minlength="6" required>
             </div>
             <div class="input-submit">
                 <button class="submit-btn" id="submit" name="register">Register</button>

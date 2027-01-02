@@ -1,12 +1,12 @@
 <?php
 session_start();
 
-if( !isset($_SESSION['login']) ) {
+if (!isset($_SESSION['login'])) {
     header("Location: login.php");
     exit();
 }
 
-if( !isset($_SESSION['username']) || $_SESSION['role'] !='admin' ) {
+if (!isset($_SESSION['username']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: login.php");
     exit();
 }
@@ -28,18 +28,27 @@ if (empty($rows)) {
 }
 $musik = $rows[0];
 
-//cek apakah tombol Upload sudah di tekan
-if(isset($_POST['ubah'])) {
-    if(ubah($_POST) > 0) {
+// cek apakah tombol Update sudah ditekan
+if (isset($_POST['ubah'])) {
+    $hasil = ubah($_POST);
+    if ($hasil > 0) {
         echo "<script>
-        alert('data berhasil diupdate');
+        alert('Data berhasil diupdate');
         document.location.href = 'admin.php';
         </script>";
+        exit;
+    } elseif ($hasil === 0) {
+        echo "<script>
+        alert('Tidak ada perubahan data');
+        document.location.href = 'admin.php';
+        </script>";
+        exit;
     } else {
         echo "<script>
-        alert('data gagal diupdate');
-        document.location.href = 'ubah.php';
+        alert('Data gagal diupdate');
+        document.location.href = 'ubah.php?id_musik=" . (int)$id_musik . "';
         </script>";
+        exit;
     }
 }
 ?>
@@ -57,23 +66,23 @@ if(isset($_POST['ubah'])) {
     <div class="card">
         <form action="" method="POST" enctype="multipart/form-data">
         <h1>Update Data Berita</h1>
-        <input type="hidden" name="id_musik" value="<?=$musik['id_musik'] ?>">
-        <input type="hidden" name="gambarLama" value="<?=$musik['gambar'] ?>">
+        <input type="hidden" name="id_musik" value="<?= (int)$musik['id_musik']; ?>">
+        <input type="hidden" name="gambarLama" value="<?= e($musik['gambar']); ?>">
             <div>
                 <div class="input-box">
-                    <input type="text" name="judul_news" placeholder="judul" value="<?=$musik['judul_news'] ?>">
+                    <input type="text" name="judul_news" placeholder="judul" value="<?= e($musik['judul_news']); ?>" required>
                 </div>
                 <div class="input-box">
-                    <input type="text" name="jurnalis" placeholder="jurnalis" value="<?=$musik['jurnalis'] ?>">
+                    <input type="text" name="jurnalis" placeholder="jurnalis" value="<?= e($musik['jurnalis']); ?>" required>
                 </div>
                 <div class="input-box">
-                    <input type="text" name="hari_tanggal" placeholder="hari&tanggal" value="<?=$musik['hari_tanggal'] ?>">
+                    <input type="text" name="hari_tanggal" placeholder="hari&tanggal" value="<?= e($musik['hari_tanggal']); ?>" required>
                 </div>
                 <div class="input-box">
-                    <input type="text" name="konten_news" placeholder="konten" value="<?=$musik['konten_news'] ?>">
+                    <input type="text" name="konten_news" placeholder="konten" value="<?= e($musik['konten_news']); ?>" required>
                 </div>
                 <div class="input-box">
-                    <input type="file" name="gambar" placeholder="gambar">
+                    <input type="file" name="gambar" accept="image/jpeg,image/png">
                 </div>
                 <div class="button">
                     <button class="btn" id="ubah" name="ubah">Update</button>

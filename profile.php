@@ -14,7 +14,7 @@ $username = $_SESSION['username'] ?? '';
 // pengguna dari database (Prepared Statement)
 $rows = queryPrepared("SELECT * FROM user WHERE username = ?", 's', [$username]);
 $user = $rows[0] ?? ['email' => ''];
-
+$halamanKembali = (($_SESSION['role'] ?? '') === 'admin') ? 'admin.php' : 'index.php';
 ?>
 
 <!DOCTYPE html>
@@ -30,10 +30,10 @@ $user = $rows[0] ?? ['email' => ''];
     <div class="card">
         <h1>Selamat Datang</h1>
         <img src="assets/img/login.png" alt="" class="img">
-        <h2 class="username"><?=($username); ?></h2>
-        <p class="username"><?=($user['email']); ?></p>
+        <h2 class="username"><?= e($username); ?></h2>
+        <p class="username"><?= e($user['email']); ?></p>
         <div class="button">
-            <button><a href="admin.php">Kembali ke Halaman</a></button>
+            <button><a href="<?= e($halamanKembali); ?>">Kembali ke Halaman</a></button>
             <button><a href="logout.php">Logout</a></button>
         </div>
     </div>

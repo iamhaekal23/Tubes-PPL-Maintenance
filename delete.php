@@ -1,12 +1,12 @@
 <?php
 session_start();
 
-if( !isset($_SESSION['login']) ) {
+if (!isset($_SESSION['login'])) {
     header("Location: login.php");
     exit();
 }
 
-if( !isset($_SESSION['username']) || $_SESSION['role'] !='admin' ) {
+if (!isset($_SESSION['username']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: login.php");
     exit();
 }
@@ -20,12 +20,15 @@ if (!$id_musik || $id_musik <= 0) {
     exit;
 }
 
-if(delete($id_musik) > 0) {
+if (delete($id_musik) > 0) {
     echo "<script>
-    alert('data berhasil dihapus');
-    document.location.href = 'index.php';
+    alert('Data berhasil dihapus');
+    document.location.href = 'admin.php';
     </script>";
 } else {
-    echo "data gagal dihapus";
+    echo "<script>
+    alert('Data gagal dihapus');
+    document.location.href = 'admin.php';
+    </script>";
 }
 ?>
