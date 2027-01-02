@@ -1,26 +1,13 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['login'])) {
-    header("Location: login.php");
-    exit();
-}
-
-if (!isset($_SESSION['username']) || ($_SESSION['role'] ?? '') !== 'admin') {
-    header("Location: login.php");
-    exit();
-}
-
 require 'functions.php';
+requireAdmin();
 
-// validasi id dari url agar berupa bilangan bulat positif
 $id_musik = filter_input(INPUT_GET, 'id_musik', FILTER_VALIDATE_INT);
 if (!$id_musik || $id_musik <= 0) {
     header("Location: admin.php");
     exit;
 }
 
-// query musik_news berdasarkan id (Prepared Statement)
 $rows = queryPrepared("SELECT * FROM musik_news WHERE id_musik = ?", 'i', [$id_musik]);
 if (empty($rows)) {
     header("Location: admin.php");
@@ -28,7 +15,6 @@ if (empty($rows)) {
 }
 $musik = $rows[0];
 
-// cek apakah tombol Update sudah ditekan
 if (isset($_POST['ubah'])) {
     $hasil = ubah($_POST);
     if ($hasil > 0) {
@@ -60,7 +46,7 @@ if (isset($_POST['ubah'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Update Data</title>
     <!-- css -->
-    <link rel="stylesheet" href="css/ubah.css">
+    <link rel="stylesheet" href="css/form.css">
 </head>
 <body>
     <div class="card">

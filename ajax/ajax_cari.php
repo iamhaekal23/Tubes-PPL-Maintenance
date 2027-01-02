@@ -1,12 +1,7 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['login']) || ($_SESSION['role'] ?? '') !== 'admin') {
-    http_response_code(403);
-    exit('Akses ditolak.');
-}
-
 require '../functions.php';
+requireAdminAjax();
+
 $keyword = $_GET['keyword'] ?? $_GET['formControl'] ?? '';
 $musik = cari($keyword);
 ?>

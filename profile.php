@@ -1,17 +1,9 @@
 <?php
-session_start();
 require 'functions.php';
+requireLogin();
 
-// cek apakah pengguna sudah login
-if (!isset($_SESSION['login'])) {
-    header('Location: login.php');
-    exit;
-}
-
-// ambil username dari sesi
 $username = $_SESSION['username'] ?? '';
 
-// pengguna dari database (Prepared Statement)
 $rows = queryPrepared("SELECT * FROM user WHERE username = ?", 's', [$username]);
 $user = $rows[0] ?? ['email' => ''];
 $halamanKembali = (($_SESSION['role'] ?? '') === 'admin') ? 'admin.php' : 'index.php';
@@ -24,7 +16,7 @@ $halamanKembali = (($_SESSION['role'] ?? '') === 'admin') ? 'admin.php' : 'index
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile</title>
     <!-- css -->
-    <link rel="stylesheet" href="css/profilee.css">
+    <link rel="stylesheet" href="css/profile.css">
 </head>
 <body>
     <div class="card">
@@ -33,8 +25,8 @@ $halamanKembali = (($_SESSION['role'] ?? '') === 'admin') ? 'admin.php' : 'index
         <h2 class="username"><?= e($username); ?></h2>
         <p class="username"><?= e($user['email']); ?></p>
         <div class="button">
-            <button><a href="<?= e($halamanKembali); ?>">Kembali ke Halaman</a></button>
-            <button><a href="logout.php">Logout</a></button>
+            <a href="<?= e($halamanKembali); ?>" class="profile-btn">Kembali ke Halaman</a>
+            <a href="logout.php" class="profile-btn">Logout</a>
         </div>
     </div>
 </body>

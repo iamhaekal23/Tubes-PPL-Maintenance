@@ -1,19 +1,7 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['login'])) {
-    header("Location: login.php");
-    exit();
-}
-
-if (!isset($_SESSION['username']) || ($_SESSION['role'] ?? '') !== 'admin') {
-    header("Location: login.php");
-    exit();
-}
-
 require 'functions.php';
+requireAdmin();
 
-// cek apakah tombol Upload sudah ditekan
 if (isset($_POST['submit'])) {
     if (insert($_POST) > 0) {
         echo "<script>
@@ -36,7 +24,7 @@ if (isset($_POST['submit'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Data</title>
     <!-- css -->
-    <link rel="stylesheet" href="css/tambahData.css">
+    <link rel="stylesheet" href="css/form.css">
 </head>
 <body>
     <div class="card">
